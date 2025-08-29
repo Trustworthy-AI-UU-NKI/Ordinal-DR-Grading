@@ -14,7 +14,7 @@ We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBe
 
 **2. For hyperparameter tuning run [`centralised/hyperparameter_tuning.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/centralised/hyperparameter_tuning.py)**
   - The intervals for which we optimized are given in the paper and in the script.
-  - Adjust the optimization details in [`conf/centralised_hyperparameter_tuning.yaml`]([https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/blob/main/conf/](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/conf/centralised_hyperparameter_tuning.yaml).
+  - Adjust the optimization details in [`conf/centralised_hyperparameter_tuning.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/conf/centralised_hyperparameter_tuning.yaml).
   - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality` ("classification_5_classes").
     
 **3. For training run [`centralised/main.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/centralised/main.py)**
