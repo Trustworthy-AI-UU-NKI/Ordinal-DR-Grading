@@ -9,18 +9,18 @@ We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBe
 ## Code Structure
 **1. Run [`data/Splitter.py`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/data/Splitter.py) to obtain data splits (thus, Federated Learning approaches can be applied)**
   - Data splits will be saved in folder [`data/splits`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/data/splits).
-  - Change [`conf/split_data.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/conf/split_data.yaml) file to adjust split settings. For normal (centralized learning) use the p and alpha values in the code. For further information about this, we refer to [Corbetta et al.](https://openreview.net/pdf?id=44K3Ep53Ub).
+  - Change [`conf/split_data.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/conf/split_data.yaml) file to adjust split settings. For normal (centralized learning) use the $p$ and $alpha$ values in the code. For further information about this, we refer to [Corbetta et al.](https://openreview.net/pdf?id=44K3Ep53Ub).
   - Bubbleplots for the splits will be saved in `results/bubbleplots/DATASET`, which need to be created and included in [`conf/split_data.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/conf/split_data.yaml).
 
 **2. For hyperparameter tuning run [`centralised/hyperparameter_tuning.py`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/centralised/hyperparameter_tuning.py)**
   - The intervals for which we optimized are given in the paper and in the script.
   - Adjust the optimization details in [`conf/centralised_hyperparameter_tuning.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/conf/centralised_hyperparameter_tuning.yaml).
-  - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality`("classification_5_classes").
+  - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality` ("classification_5_classes").
     
 **3. For training run [`centralised/main.py`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/centralised/main.py)**
   - The training details are given in the paper.
   - Training details, such as the loss, can be changed in [`conf/centralised.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/conf/centralised.yaml).
-  - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality`("classification_5_classes") and, if applicable, a hyperparameter `--lamda`.
+  - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality` ("classification_5_classes") and, if applicable, a hyperparameter `--lamda`.
     
 **4. For testing run [`Test.py`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/Test.py)**
   - Adjust paths in [`conf/test.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/conf/test.yaml). The folder of the experiments is the checkpoint path, methods and split seeds to test can be changed in [`Test.py`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/Test.py).
