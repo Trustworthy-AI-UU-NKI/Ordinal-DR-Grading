@@ -1,0 +1,41 @@
+Aptos:
+  path_to_splits: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/Aptos
+  seed: 42
+  data_dir: /processing/l.stelter/ # Directory of images
+
+IDRID:
+  path_to_splits: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/IDRID
+  seed: 42
+  data_dir: /processing/l.stelter/ # Directory of images
+
+DDR:
+  path_to_splits: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/DDR
+  seed: 42
+  data_dir: /processing/l.stelter/ # Directory of images
+
+DEEPDR:
+  path_to_splits: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/DEEPDR
+  seed: 42
+  data_dir: /processing/l.stelter/ # Directory of images
+
+RLDR:
+  path_to_splits: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/RLDR
+  seed: 42
+  data_dir: /processing/l.stelter/ # Directory of images
+
+train:
+  alpha_p_combinations:
+    [[10.0, 0.99]] #[[0.9, 0.8], [1.5, 0.85], [2.0, 0.9], [5.0, 0.95], [10.0, 0.99]]
+  num_folds: 5 
+  batch_size: 64 
+  num_workers: 4
+  num_classes: 5 
+  val_size: 0.2
+  augmentations: true
+  save_path: /projects/ordinal_fedlearn/OrdinalDRGrading/results/HYPERPARAMETER-TUNING
+  epochs: 25
+  lr: 0.001 
+  loss: exp_MSE # To tune: wu_wass, Lp, exp_MSE
+  model_name: resnet50 
+  pretrained: true
+  accumulation_steps: 8

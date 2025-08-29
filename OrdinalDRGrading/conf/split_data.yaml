@@ -1,0 +1,54 @@
+Aptos:
+  toc_path: /projects/ordinal_fedlearn/data-splits/APTOS_train.csv
+  seed: 42
+  folds: 5
+  alpha_p_combinations:
+    [[0.9, 0.8], [1.5, 0.85], [2.0, 0.9], [5.0, 0.95], [10.0, 0.99]]
+  num_centres: 5
+  num_classes: [5] 
+  csv_path: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/Aptos
+  bubbleplot_path: /projects/ordinal_fedlearn/results/bubbleplots/Aptos
+
+IDRID:
+  toc_path: /projects/ordinal_fedlearn/data-splits/IDRID_train.csv
+  seed: 42
+  folds: 5
+  alpha_p_combinations:
+    [[0.9, 0.8], [1.5, 0.85], [2.0, 0.9], [5.0, 0.95], [10.0, 0.99]]
+  num_centres: 5
+  num_classes: [5] 
+  csv_path: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/IDRID
+  bubbleplot_path: /projects/ordinal_fedlearn/results/bubbleplots/IDRID
+
+DDR:
+  toc_path: /projects/ordinal_fedlearn/data-splits/DDR_train.csv
+  seed: 42
+  folds: 5
+  alpha_p_combinations:
+    [[0.9, 0.8], [1.5, 0.85], [2.0, 0.9], [5.0, 0.95], [10.0, 0.99]]
+  num_centres: 5
+  num_classes: [5]
+  csv_path: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/DDR
+  bubbleplot_path: /projects/ordinal_fedlearn/results/bubbleplots/DDR
+
+DEEPDR:
+  toc_path: /projects/ordinal_fedlearn/data-splits/DEEPDR_train.csv
+  seed: 42
+  folds: 5
+  alpha_p_combinations:
+    [[0.9, 0.8], [1.5, 0.85], [2.0, 0.9], [5.0, 0.95], [10.0, 0.99]]
+  num_centres: 5
+  num_classes: [5]
+  csv_path: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/DEEPDR
+  bubbleplot_path: /projects/ordinal_fedlearn/results/bubbleplots/DEEPDR
+
+RLDR:
+  toc_path: /projects/ordinal_fedlearn/data-splits/RLDR_train.csv
+  seed: 42
+  folds: 5
+  alpha_p_combinations:
+    [[0.9, 0.8], [1.5, 0.85], [2.0, 0.9], [5.0, 0.95], [10.0, 0.99]]
+  num_centres: 5
+  num_classes: [5]
+  csv_path: /projects/ordinal_fedlearn/OrdinalDRGrading/data/splits/RLDR
+  bubbleplot_path: /projects/ordinal_fedlearn/results/bubbleplots/RLDR

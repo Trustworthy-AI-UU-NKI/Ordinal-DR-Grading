@@ -1,0 +1,33 @@
+Aptos:
+  csv_path: /projects/ordinal_fedlearn/data-splits/APTOS_crossval.csv
+  cardinality: 5
+  data_dir: /processing/l.stelter/
+
+IDRID:
+  csv_path: /projects/ordinal_fedlearn/data-splits/IDRID_crossval.csv
+  cardinality: 5
+  data_dir: /processing/l.stelter/
+
+DDR:
+  csv_path: /projects/ordinal_fedlearn/data-splits/DDR_crossval.csv
+  cardinality: 5
+  data_dir: /processing/l.stelter/
+
+DEEPDR:
+  csv_path: /projects/ordinal_fedlearn/data-splits/DEEPDR_crossval.csv
+  cardinality: 5
+  data_dir: /processing/l.stelter/
+
+RLDR:
+  csv_path: /projects/ordinal_fedlearn/data-splits/RLDR_crossval.csv
+  cardinality: 5
+  data_dir: /processing/l.stelter/
+
+Test:
+  seed: 42
+  batch_size: 1
+  num_workers: 4
+  model_name: resnet50
+  pretrained: true
+  ckpt_path: /projects/ordinal_fedlearn/OrdinalDRGrading/results/EXPERIMENTS
+  num_classes: 5
