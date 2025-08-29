@@ -4,7 +4,7 @@ GitHub repository for the Expectation Mean Squared Error (exp_MSE) loss for Diab
 ## Data
 We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBench](https://github.com/chehx/DGDR/tree/main/GDRBench) by [Che et al.](https://arxiv.org/abs/2307.04378) in *Towards generalizable diabetic retinopathy grading in unseen domains*.
 - A description to access/download the datasets can be found [here](https://github.com/chehx/DGDR/tree/main/GDRBench), with a detailed description to pre-process the data.
-- Train/test splits for all datasets are provided [here](https://github.com/chehx/DGDR/tree/main/GDRBench/splits), in our repository you can find them [here](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/split-data).
+- Train/test splits for all datasets are provided [here](https://github.com/chehx/DGDR/tree/main/GDRBench/splits), in our repository you can find them [here](https://github.com/lenastelter/Ordinal-DR-Grading/tree/main/data-splits).
 
 ## Code Structure
 **1. Run [`data/Splitter.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/data/Splitter.py) to obtain data splits (thus, Federated Learning approaches can be applied)**
@@ -14,7 +14,7 @@ We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBe
 
 **2. For hyperparameter tuning run [`centralised/hyperparameter_tuning.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/centralised/hyperparameter_tuning.py)**
   - The intervals for which we optimized are given in the paper and in the script.
-  - Adjust the optimization details in [`conf/centralised_hyperparameter_tuning.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/blob/main/conf/centralised_hyperparameter_tuning.yaml).
+  - Adjust the optimization details in [`conf/centralised_hyperparameter_tuning.yaml`]([https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/blob/main/conf/](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/conf/centralised_hyperparameter_tuning.yaml).
   - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality` ("classification_5_classes").
     
 **3. For training run [`centralised/main.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/centralised/main.py)**
