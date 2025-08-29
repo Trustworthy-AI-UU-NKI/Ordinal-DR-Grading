@@ -15,7 +15,7 @@ We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBe
 **2. For hyperparameter tuning run [`centralised/hyperparameter_tuning.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/centralised/hyperparameter_tuning.py)**
   - The intervals for which we optimized are given in the paper and in the script.
   - Adjust the optimization details in [`conf/centralised_hyperparameter_tuning.yaml`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/conf/centralised_hyperparameter_tuning.yaml).
-  - Add `argparse`commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality` ("classification_5_classes").
+  - Add `argparse` commands `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR") and `--cardinality` ("classification_5_classes").
     
 **3. For training run [`centralised/main.py`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/centralised/main.py)**
   - The training details are given in the paper.
@@ -28,7 +28,7 @@ We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBe
   - Testing will include metrics, feature analysis, histograms and confusion matrices.
 
 ## exp_MSE Loss
-The exp_MSE implementation is available in [utils/losses.py](https://github.com/lenastelter/Ordinal-DR-Grading/OrdinalDRGrading/utils/losses.py). It can be used like any other loss function and requires specifying the number of classes and the hyperparameter
+The exp_MSE implementation is available in [utils/losses.py](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/utils/losses.py). It can be used like any other loss function and requires specifying the number of classes and the hyperparameter
 
 ## Ordinal Baselines
 - Ordinal Encoding (OE) from [Frank et al.](https://www.researchgate.net/publication/226877154_A_Simple_Approach_to_Ordinal_Classification) in *A Simple Approach to Ordinal Classification*. We use the implementations by [Corbetta et al.](https://openreview.net/pdf?id=44K3Ep53Ub) in *Understanding the Impact of Client Heterogeneity on Ordinal Classification in Federated Medical Image Analysis*, available [here](https://github.com/Trustworthy-AI-UU-NKI/Federated_Ordinal_Learning).
