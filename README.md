@@ -1,7 +1,6 @@
 # Ordinal Diabetic Retinopathy (DR) grading 
 GitHub repository for the Expectation Mean Squared Error (exp_MSE) loss for Diabetic Retinopathy (DR) grading in *Preserving Ordinality in Diabetic Retinopathy Grading through a Distribution-Based Loss Function*, submitted to NLDL (2025)
 
-
 ## Data
 We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBench](https://github.com/chehx/DGDR/tree/main/GDRBench) by [Che et al.](https://arxiv.org/abs/2307.04378) in *Towards generalizable diabetic retinopathy grading in unseen domains*.
 - A description to access/download the datasets can be found [here](https://github.com/chehx/DGDR/tree/main/GDRBench), with a detailed description to pre-process the data.
