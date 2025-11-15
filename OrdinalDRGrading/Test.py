@@ -95,12 +95,11 @@ class TestModels:
             "ce": 0,
             "binomial": 0,
             "ordinal_encoding": -1,
-            "ordinal_encoding_2": -1,
-            "unimodalnet": 0, # Jaime
-            "wu_wass": 0, # Jaime
-            "Lp": 0, # Vargas
-            "exp_MSE": 0, # Me
-            "exp_MAE": 0, # Me
+            "unimodalnet": 0, 
+            "wu_wass": 0,
+            "Lp": 0, 
+            "mvl": 0,
+            "exp_MSE": 0, 
         }
 
         return config["Test"]["num_classes"] + class_modifiers.get(loss, 0)
@@ -239,57 +238,24 @@ class TestModels:
         # Regular expression to capture the criterion name after two floating points
         pattern = r"\d+\.\d+_\d+\.\d+_([a-zA-Z0-9_]+)/"
         lamda_pattern = r"\d+\.\d+_\d+\.\d+_([a-zA-Z0-9_]+).*_lamda_([0-9.]+)"
+        lamda2_pattern = r"\d+\.\d+_\d+\.\d+_([a-zA-Z0-9_]+).*_lamda_([0-9.]+)_lamda2_([0-9.]+)"
 
         # Search for the pattern in the checkpoint path
+        lamda2_match = re.search(lamda2_pattern, ckpt_path)
         lamda_match = re.search(lamda_pattern, ckpt_path)
         match = re.search(pattern, ckpt_path)
         
         # Return the captured criterion name if found
-        if lamda_match:
-            return float(lamda_match.group(2))
-        if match:
-            return 0.0
+        if lamda2_match:
+            # print("Lamda_2 is a match")
+            return float(lamda2_match.group(2)), float(lamda2_match.group(3))
+        elif lamda_match:
+            # print("Lamda is a match")
+            return float(lamda_match.group(2)), 0.0
+        elif match:
+            return 0.0, 0.0
 
         return "No match found"  # Return No match found if the criterion name can't be found
-
-    @torch.no_grad()
-    def compute_class_based_similarity(
-        self, gradients: torch.Tensor, labels: torch.Tensor, num_classes: int, remove_diagonal=True
-    ):
-        free_mem, total_mem = torch.cuda.mem_get_info()
-        print(f"Free memory in cuda at beginning of compute_class_based_similarity: {free_mem / 1e9:.2f} GB")
-        cpu_mem = psutil.virtual_memory()
-        print(f"CPU Free memory at beginning of compute_class_based_similarity: {cpu_mem.available / 1e9:.2f} GB, Total memory: {cpu_mem.total / 1e9:.2f} GB")
-        
-        class_gradients = []  # To store averaged gradients for each class
-
-        for class_idx in range(num_classes):
-            # Select the gradients corresponding to the current class
-            class_gradients_for_samples = gradients[labels == class_idx]
-
-            # Average the gradients for all samples of this class
-            class_average_gradient = class_gradients_for_samples.mean(dim=0)
-            class_gradients.append(class_average_gradient)
-
-        # Stack the class-wise gradients into a tensor of shape [num_classes, num_params]
-        class_gradients = torch.stack(class_gradients)
-
-        # Normalize the class gradients for cosine similarity
-        class_gradients_normalized = F.normalize(class_gradients, p=2, dim=1)
-
-        # Compute cosine similarity between each pair of classes
-        similarity_matrix = torch.mm(class_gradients_normalized, class_gradients_normalized.T)
-        
-        free_mem, total_mem = torch.cuda.mem_get_info()
-        print(f"Free memory in cuda at end of compute_class_based_similarity: {free_mem / 1e9:.2f} GB")
-        cpu_mem = psutil.virtual_memory()
-        print(f"CPU Free memory at end of compute_class_based_similarity: {cpu_mem.available / 1e9:.2f} GB, Total memory: {cpu_mem.total / 1e9:.2f} GB")
-        
-        del class_gradients, class_gradients_normalized, class_average_gradient, class_gradients_for_samples, gradients, labels
-        gc.collect()
-        torch.cuda.empty_cache()
-
-        return similarity_matrix 
 
 
     @torch.no_grad()
@@ -410,7 +376,7 @@ class TestModels:
         plt.xticks(fontsize=25)
         plt.yticks(fontsize=25)
         legend = plt.legend(frameon=False, framealpha=1, loc=3, fontsize=25)
-        self.export_legend(ckpt_path, model_id, legend,  f'{self.dataset}_legend_tsne.pdf')
+        self.export_legend(ckpt_path, model_id, legend,  f'{self.dataset}_legend_tsne')
         # plt.legend(fontsize=25)
         self.save_plot_in_model_folder(ckpt_path, model_id, plt, plot_name)
         
@@ -442,14 +408,8 @@ class TestModels:
         def round_down_20(x): return 20 * (x // 20)
         def round_up_20(x): return 20 * ((x + 19) // 20)
 
-        plt.xticks(
-            ticks=np.arange(round_down_20(x_min), round_up_20(x_max) + 1, 20),
-            fontsize=25,
-        )
-        plt.yticks(
-            ticks=np.arange(round_down_20(y_min), round_up_20(y_max) + 1, 20),
-            fontsize=25,
-        )
+        plt.xticks(ticks=np.arange(round_down_20(x_min), round_up_20(x_max) + 1, 20), fontsize=25)
+        plt.yticks(ticks=np.arange(round_down_20(y_min), round_up_20(y_max) + 1, 20), fontsize=25)
 
         plt.legend([], [], frameon=False)
         self.save_plot_in_model_folder(ckpt_path, model_id, plt, plot_name)
@@ -457,8 +417,43 @@ class TestModels:
         plt.close()  # close main plot
         fig_legend = plt.figure(figsize=(3, 2))
         legend = fig_legend.legend(handles, leg_labels, frameon=False, fontsize=25)
-        self.export_legend(ckpt_path, model_id, legend, f"{self.dataset}_legend.pdf")
+        self.export_legend(ckpt_path, model_id, legend, f"{self.dataset}_legend")
         plt.close(fig_legend)
+        
+    def save_distributions(self, dict, filename, ckpt_path, model_id):
+        for true_class in dict.keys():
+            # print(true_class)
+            # print(dict[true_class])
+            if torch.allclose(torch.sum(dict[true_class], dim=1), torch.ones(dict[true_class].size(0), device=dict[true_class].device)): # this way it is true also fro sum = 0.9999, which frequently happens for float values
+                p = dict[true_class]
+            else: 
+                p = torch.softmax(dict[true_class], dim=1)
+            if torch.allclose(torch.sum(p, dim=1), torch.ones(p.size(0), device=p.device)): 
+                indices = torch.arange(dict[true_class].shape[1], device=dict[true_class].device, dtype=dict[true_class].dtype)
+                mean = torch.sum(p * indices, dim=1)  # Compute mean per row
+                var = torch.sum(p * (indices - mean.unsqueeze(1)) ** 2, dim=1)  # Compute variance per row
+                print(f'Mean={mean}, Var={var}')
+
+                p = p.detach().cpu().numpy()
+                p = np.array(p).flatten().astype(float)
+                plt.figure(figsize=(5, 4))
+                # plt.bar(np.arange(len(p)), p, facecolor='#00204C', edgecolor='#00204C') #palette="Blues")
+                plt.bar(np.arange(len(p)), p, facecolor='none', edgecolor='#00204C') #palette="Blues")
+                plt.title(f"Label: {true_class} \n E[X]={mean.item() + 1:.2f}, Var[X]={var.item():.2f}", fontsize = 23)
+                # plt.title(f"E[X]={mean.item() + 1:.2f}, Var[X]={var.item():.2f}", fontsize = 23)
+                # plt.xticks([0,1,2,3,4], [1,2,3,4,5], fontsize=23)
+                plt.xticks(fontsize=23)
+                plt.yticks(fontsize=23)
+                plt.xlabel("Class", fontsize=30)
+                plt.ylabel("Output Probability", fontsize=23)
+                plt.ylim(0,1)
+                plt.tight_layout()
+                self.save_plot_in_model_folder(ckpt_path, model_id, plt, f"{filename}_class_{true_class}")
+                # plt.savefig(f"/projects/ordinal_fedlearn/Federated_ordinal_classification/results/results-ordinal-CL/class-distributions-october/{filename}_class_{true_class}.pdf")
+                plt.close()
+            else:
+                print("Probability is not 1:", torch.sum(p,dim=1))
+                break
 
 
         
@@ -472,25 +467,7 @@ class TestModels:
         inter_class_dist = self.inter_class_distances(reduced_representations, labels_np)
 
         return f"silhouette_score: {sil_score},\n davies_bouldin_score: {dbi_score},\n calinski_harabasz_score: {ch_score},\n Average Intra-Class Distance: {intra_class_dist},\n Average Inter-Class Distance: {inter_class_dist},\n Intra-Class vs Inter-Class ratio: {inter_class_dist / intra_class_dist}"
-
-    def plot_class_similarity(
-        self, class_similarity_matrix: torch.Tensor, ckpt_path: Path, model_id: str, plot_name = "class_gradient_similarity"
-    ):
-        plt.figure(figsize=(6, 4))
-        c_map = plt.colormaps['cividis'] # c_map = cm.get_cmap('cividis')
-        dark, light = c_map(0.0), "#831515" # "#fc9700" #c_map(1.0)
-        colors = [dark, "white", light]
-        custom_cmap = mcolors.LinearSegmentedColormap.from_list("custom_cividis", colors, N=100)
-        custom_cmap.set_bad(color='black')
-        class_similarity_matrix = class_similarity_matrix.cpu().numpy()
-        np.fill_diagonal(class_similarity_matrix, np.nan)
-        mask = np.isnan(class_similarity_matrix)
-        sns.heatmap(class_similarity_matrix, mask=mask, cmap=custom_cmap, center=0, square=True, linewidths=0.5, cbar=True, annot=True)
-        plt.xticks(fontsize=25)
-        plt.yticks(fontsize=25, rotation=0)
-        plt.legend(fontsize=25)
-        self.save_plot_in_model_folder(ckpt_path, model_id, plt, plot_name)  
-        
+ 
     def visualize_umap(
         self,
         embedding: torch.Tensor,
@@ -659,7 +636,6 @@ class TestModels:
         labels = np.array(all_labels)
         correct_mask = preds == labels
         
-
         true_counts = np.bincount(labels, minlength=self.num_classes)
         pred_counts = np.bincount(preds, minlength=self.num_classes)
         correct_counts = np.bincount(np.array(preds[correct_mask], dtype=int), minlength=self.num_classes)
@@ -686,7 +662,7 @@ class TestModels:
         plt.close() 
         leg = plt.figure()
         legend = leg.legend(handles, labels, frameon=False, framealpha=1, fontsize=25)
-        self.export_legend(self.ckpt_path, model_id, legend, f'{self.dataset}_legend_class_distribution.pdf')
+        self.export_legend(self.ckpt_path, model_id, legend, f'{self.dataset}_legend_class_distribution')
 
 
     def plot_logit_histogram(self, logits_tensor, label, pred, index_type, idx, model_id, filename=None):
@@ -706,10 +682,11 @@ class TestModels:
         plt.xlabel("Class", fontsize=25)
         plt.ylabel("Softmax Probability", fontsize=25)
         
-        print(filename)
+        # print(filename)
         filename = Path(filename)
         folder_name = filename.parent.name           
-        file_stem = filename.stem                    
+        file_stem = filename.stem 
+        dataset_name = filename.parent.parent.name                   
         clean_name = f"{folder_name}_{file_stem}"    
 
         name_part = clean_name if clean_name else f"example_{idx:04d}"
@@ -780,8 +757,7 @@ class TestModels:
         fig.canvas.draw()
         bbox  = legend.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
         self.save_plot_in_model_folder(ckpt_path, model_id, plt, filename)
-       
-        fig.savefig(Path("/projects/ordinal_fedlearn/Federated_ordinal_classification/Plot-data/plots") / filename, dpi="figure", bbox_inches=bbox)  
+        # fig.savefig(Path("/projects/ordinal_fedlearn/OrdinalDRGrading/results/Plot-data/plots") / filename, dpi="figure", bbox_inches=bbox)  
 
     def run_test(self):
         df_test = self.read_toc(path_to_toc=self.patch_to_toc)
@@ -807,18 +783,19 @@ class TestModels:
         model.load_state_dict(checkpoint)
         model = model.to(self.device)
         model.eval()
-        lamda = self.extract_lambda(ckpt_path=self.ckpt_path)
+        lamda, lamda2 = self.extract_lambda(ckpt_path=self.ckpt_path)
         criterion = get_criterion(
-            criterion_name=criterion_name, num_classes=self.num_classes,lamda=lamda, device=self.device
+            criterion_name=criterion_name, num_classes=self.num_classes,lamda=lamda,lamda_2=lamda2, device=self.device
         )
         criterion = criterion.to(self.device)
 
         all_preds = []
         all_labels = []
         all_logits = []
-        all_gradients = []
+        # all_gradients = []
         all_representations = []
         all_filenames = []
+        all_predictions = {}
         
         best_exp_MSE, worst_exp_MSE = float('inf'), 0.0
         best_filename, worst_filename = None, None
@@ -858,6 +835,8 @@ class TestModels:
                 criterion.__class__.__name__ == "OrdinalEncodingLoss"
             ):  # Adjust for your loss function name
                 loss, preds = criterion(outputs, labels)
+                Phat = torch.sigmoid(outputs)
+                outputs = torch.cat((1 - Phat[:, :1], Phat[:, :-1] - Phat[:, 1:], Phat[:, -1:]), 1)
             elif criterion.__class__.__name__ == "WassersteinUnimodal_Wass":
                 loss = criterion(outputs, labels)
                 preds = torch.argmax(outputs, dim=1)
@@ -882,8 +861,7 @@ class TestModels:
                 loss = criterion(outputs, labels)
                 preds = torch.argmax(outputs, dim=1)
             loss.backward()  
-                           
-
+            
             # Register the hook on the avgpool layer of the ResNet34
             layer_of_interest = (
                 model.avgpool
@@ -894,19 +872,36 @@ class TestModels:
                 images.size(0), -1
             )  # Flatten the gradients for similarity computation
 
-            all_gradients.append(gradients.clone().detach().cpu())
+            # all_gradients.append(gradients.clone().detach().cpu())
             all_preds.extend(preds.clone().detach().cpu())
             all_labels.extend(labels.clone().detach().cpu())
             
             batch_representations = torch.cat(batch_representations, dim=0) # Stack the representations captured by the hook for this batch
             all_representations.append(batch_representations) # Collect representations and labels
+            
+            # Accumulation
+            for lbl, out in zip(labels, outputs):
+                lbl = lbl.item()
+                if lbl not in all_predictions:
+                    all_predictions[lbl] = [out.detach().cpu()]
+                else:
+                    all_predictions[lbl].append(out.detach().cpu())                     
 
+            
+        # normalize
+        normalized_predictions = {}
+        for lbl, preds_list in all_predictions.items():
+            preds_tensor = torch.stack(preds_list)  # shape (num_samples, num_classes)
+            normalized_predictions[lbl] = preds_tensor.mean(dim=0, keepdim=True)  # still 2D
+        
+        
         # -------------- Save image path -----------------
         if best_filename is not None:
             worst_best_exp_MSE = f'\n-- Best Filename exp_MSE --\n  Filename: {best_filename}\n  Loss: {best_exp_MSE}\n  Logit:{best_logit}\n  True/Pred: {best_out}/{best_pred}\n\n-- Worst Filename exp_MSE --\n  Filename: {worst_filename}\n  Loss: {worst_exp_MSE}\n  Logit:{worst_logit}\n  True/Pred: {worst_out}/{worst_pred}'
-            print(worst_best_exp_MSE)
+            # print(worst_best_exp_MSE)
             self.save_results_to_file(ckpt_path=self.ckpt_path, results_message=worst_best_exp_MSE)
         # ------------------------------------------------
+        
         ## --------------- Confusion matrix ------------------
         # Flatten the stacked tensor to 1D
         flattened_labels = np.array([t for t in all_labels]) 
@@ -916,28 +911,19 @@ class TestModels:
 
         preds_eval = torch.stack(all_preds)
         labels_eval = torch.stack(all_labels)
+        
         # Stack all the collected gradients into a single tensor
-        all_gradients = torch.cat(all_gradients, dim=0)
+        # all_gradients = torch.cat(all_gradients, dim=0)
         all_representations = torch.cat(all_representations, dim=0)
         all_logits = torch.cat(all_logits, dim=0)
         
-        
-        # Compute gradient similarity matrix
-        _num_classes = torch.unique(labels_eval).numel()
-        """class_similarity_matrix = self.compute_class_based_similarity(
-            all_gradients.numpy(), labels_eval.numpy(), _num_classes
-        )"""
-        class_similarity_matrix = self.compute_class_based_similarity(
-            all_gradients, labels_eval, _num_classes
-        )
-
         metrics = self.get_metrics(preds=preds_eval.numpy(), labels=labels_eval.numpy())
         model_id = self.extract_model_id(ckpt_path=self.ckpt_path)
         metrics_message = f"Model name: {model_id}\nMetrics: {metrics}\n"
+        print(metrics_message)
+        self.save_results_to_file(ckpt_path=self.ckpt_path, results_message=metrics_message)
         
-        self.plot_class_similarity(
-            class_similarity_matrix=class_similarity_matrix, ckpt_path=self.ckpt_path, model_id=model_id, plot_name=f"{self.dataset}_{criterion_name}_class_gradient_similarity"
-        )
+        
         representations_np = all_representations.numpy()
         labels_np = labels_eval.numpy()
         reduced_representations = self.compute_tsne(representations_np)
@@ -973,15 +959,6 @@ class TestModels:
             plot_name=f"{self.dataset}_{criterion_name}_pca_visualization",  
         )
         
-        projected_tsne = self.compute_classwise_feature_means(method = 'TSNE', representations = representations_np, labels = labels_np)
-        self.visualize_classwise_feature_means(
-            projected = projected_tsne,
-            labels = labels_np,
-            ckpt_path=self.ckpt_path,
-            model_id=model_id,
-            plot_name=f"{self.dataset}_{criterion_name}_TSNE_means_visualization",
-        )
-        
         projected_pca = self.compute_classwise_feature_means(method = 'PCA', representations = representations_np, labels = labels_np)
         self.visualize_classwise_feature_means(
             projected = projected_pca,
@@ -993,39 +970,45 @@ class TestModels:
 
         ## --------------- Confusion matrix ------------------
         print(f'\nConfusion matrix: \n{np.array2string(conf_matrix)}')
-        if lamda != 0.0:
-            self.plot_confusion_matrix(criterion_name, self.ckpt_path, model_id, np.array2string(conf_matrix), lamda)
-        else:
-            self.plot_confusion_matrix(criterion_name, self.ckpt_path, model_id, np.array2string(conf_matrix))
+        self.plot_confusion_matrix(criterion_name, self.ckpt_path, model_id, np.array2string(conf_matrix))
+        self.save_results_to_file(ckpt_path=self.ckpt_path, results_message="\nConfusion matrix:\n" +np.array2string(conf_matrix))
         ## ---------------------------------------------------
         
-        if lamda != 0.0:
-            self.plot_class_distribution(all_labels, all_preds, model_id, criterion_name, lamda)
-        else:
-            self.plot_class_distribution(all_labels, all_preds, model_id, criterion_name)
+        self.plot_class_distribution(all_labels, all_preds, model_id, criterion_name)
         self.compute_misclassification_summary(all_labels, all_preds)
+        
+        dataset_name = Path(image_path[0]).parent.parent.name   
+        self.save_distributions(normalized_predictions, filename=f'{dataset_name}_{criterion_name}_normalized_predictions', ckpt_path = self.ckpt_path, model_id = model_id)
+
 
 def extract_lamda_value_from_path(base_path: str) -> float:
     """
-    Given a base path that ends with 'lamda_', this function searches in the parent directory
+    If base_path ends with 'lamda_{some value}' or 'lamda_{some value}_lamda2_{some value 2}', this function searches in the parent directory
     for files or folders starting with that base path and ending in a float (e.g. lamda_0.1).
-    
-    It returns the first float it finds after 'lamda_'. If none found, returns None.
+    It returns the float(s) it finds after 'lamda_'/'lamda2_', else it returns None.
     """
     parent_dir = os.path.dirname(base_path)
     prefix = os.path.basename(base_path)
+    print(parent_dir)
+    print(base_path)
 
     # List entries in the same directory
     try:
-        for entry in os.listdir(parent_dir or '.'):
+        for entry in os.listdir(parent_dir):
             if entry.startswith(prefix):
-                match = re.search(r"lamda_([0-9]*\.?[0-9]+)", entry)
-                if match:
-                    return float(match.group(1))
+                # match = re.search(r"lamda_([0-9]*\.?[0-9]+)", entry)
+                # match2 = re.search(r"lamda_([0-9]*\.?[0-9]+)_lamda2_([0-9]*\.?[0-9]+)", entry)
+                match2 = re.search(r"lamda_([0-9]+(?:\.[0-9]+)?)_lamda2_([0-9]+(?:\.[0-9]+)?)", entry)
+                match = re.search(r"lamda_([0-9]+(?:\.[0-9]+)?)", entry)
+                if match2:
+                    # print(match2)
+                    return float(match2.group(1)), float(match2.group(2))
+                elif match:
+                    # print(match)
+                    return float(match.group(1)), None
     except FileNotFoundError:
         print(f"Directory does not exist: {parent_dir}")
-    return None        
-
+    return None, None        
 
 def main():
     parser = argparse.ArgumentParser()
@@ -1034,8 +1017,9 @@ def main():
     print(f"Running tests...")
     current_dir = Path(__file__).parent
     splitter_config_path = current_dir / "conf" / "test.yaml"
+    
     for criterion_name in ['ce', 'binomial', 'ordinal_encoding', 'unimodalnet']: 
-        for fold in [0]:
+        for fold in [0,1,2,3,4]:
             config = parse_yaml(splitter_config_path)
             config["Test"]["ckpt_path"] = config["Test"]["ckpt_path"] + f"/centralised/{args.dataset}_10.0_0.99_{criterion_name}/{fold}/train/checkpoints/best_wilson.ckpt" 
             tester = TestModels(config=config, dataset=args.dataset)
@@ -1043,12 +1027,21 @@ def main():
             tester.run_test()
             
     for criterion_name in ['Lp', 'wu_wass', 'exp_MSE']:
-        for fold in [0]:
+        for fold in [0,1,2,3,4]:
             config = parse_yaml(splitter_config_path)
-            lamda = extract_lamda_value_from_path(config["Test"]["ckpt_path"] + f"/centralised/{args.dataset}_10.0_0.99_{criterion_name}_lamda_")
+            lamda, _ = extract_lamda_value_from_path(config["Test"]["ckpt_path"] + f"/centralised/{args.dataset}_10.0_0.99_{criterion_name}_lamda_")
             config["Test"]["ckpt_path"] = config["Test"]["ckpt_path"] + f"/centralised/{args.dataset}_10.0_0.99_{criterion_name}_lamda_{lamda}/{fold}/train/checkpoints/best_wilson.ckpt"
             tester = TestModels(config=config, dataset=args.dataset)
             print(f"Running tests {args.dataset}_10.0_0.99_{criterion_name}_lamda_{lamda} ...")
+            tester.run_test()
+            
+    for criterion_name in ['mvl']:
+        for fold in [0,1,2,3,4]:
+            config = parse_yaml(splitter_config_path)
+            lamda, lamda2 = extract_lamda_value_from_path(config["Test"]["ckpt_path"] + f"/centralised/{args.dataset}_10.0_0.99_{criterion_name}_lamda_")
+            config["Test"]["ckpt_path"] = config["Test"]["ckpt_path"] + f"/centralised/{args.dataset}_10.0_0.99_{criterion_name}_lamda_{lamda}_lamda2_{lamda2}/{fold}/train/checkpoints/best_wilson.ckpt"
+            tester = TestModels(config=config, dataset=args.dataset)
+            print(f"Running tests {args.dataset}_10.0_0.99_{criterion_name}_lamda_{lamda}_lamda2_{lamda2} ...")
             tester.run_test()
 
     print('---------------- END ----------------')
