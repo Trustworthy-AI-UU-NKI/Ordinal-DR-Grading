@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import sys
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(project_root))
-from OrdinalDRGrading.utils.losses import OrdinalEncodingLoss, UnimodalNet, WassersteinUnimodal_Wass, ExponentialCrossEntropyLoss, Expectation_based_MSE
+from OrdinalDRGrading.utils.losses import OrdinalEncodingLoss, UnimodalNet, WassersteinUnimodal_Wass, ExponentialCrossEntropyLoss, MVL, Expectation_based_MSE
 
 def get_num_classes(config: dict):
     """
@@ -22,6 +22,7 @@ def get_num_classes(config: dict):
         "unimodalnet": 0,
         "wu_wass": 0,
         "Lp": 0,
+        "mvl": 0,
         "exp_MSE": 0,
     }
 
@@ -93,7 +94,7 @@ def get_model(config: dict, local=True):
         return model, config["server"]["loss"], num_classes
 
 
-def get_criterion(criterion_name: str, num_classes: int, lamda: float, device: torch.device):
+def get_criterion(criterion_name: str, num_classes: int, lamda: float, lamda_2: float, device: torch.device):
     """
     Return the appropriate loss function based on criterion_name.
     """
@@ -105,6 +106,7 @@ def get_criterion(criterion_name: str, num_classes: int, lamda: float, device: t
         "unimodalnet": UnimodalNet(num_classes),
         "wu_wass": WassersteinUnimodal_Wass(num_classes, lamda=lamda), 
         "Lp": ExponentialCrossEntropyLoss(num_classes=num_classes, p=lamda), 
+        "mvl": MVL(num_classes=num_classes, alpha_1=lamda, alpha_2=lamda_2),
         "exp_MSE": Expectation_based_MSE(num_classes=num_classes, lamda=lamda),
     }
 

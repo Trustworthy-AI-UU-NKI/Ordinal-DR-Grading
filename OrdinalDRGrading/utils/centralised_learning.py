@@ -31,6 +31,7 @@ def get_num_classes(config: dict):
         "unimodalnet": 0, 
         "wu_wass": 0, 
         "Lp": 0,
+        "mvl": 0,
         "exp_MSE": 0, 
     }
     return config["train"]["num_classes"] + class_modifiers.get(loss, 0)
@@ -239,6 +240,7 @@ def train(
     epochs: int,
     lr: float,
     lamda: float,
+    lamda_2: float,
     seed: int,
     optuna = False,
 ):    
@@ -248,11 +250,11 @@ def train(
     num_classes = get_num_classes(config)
 
     # Get the appropriate criterion on the criterion_name
-    criterion = get_criterion(criterion_name, num_classes, lamda, device) # criterion = get_criterion(criterion_name, num_classes, device)
+    criterion = get_criterion(criterion_name, num_classes, lamda, lamda_2, device)
     criterion = criterion.to(device)
     
     # Define optimizer
-    optimizer = torch.optim.Adam(params=model.parameters(), lr=lr) #, weight_decay=weight_decay) #, weight_decay = 0.00001)
+    optimizer = torch.optim.Adam(params=model.parameters(), lr=lr)
     
     loss_per_epoch = torch.zeros(epochs)
     val_loss_per_epoch = torch.zeros(epochs)
@@ -272,6 +274,8 @@ def train(
     
     if optuna:
         log_message_to_file(log_file_name, f'\nLAMBDA: {str(lamda)}\n')
+        if lamda_2 != 0.0:
+            log_message_to_file(log_file_name, f'\nLAMBDA_2: {str(lamda_2)}\n')
 
     for epoch in tqdm(range(epochs)):
 

@@ -23,6 +23,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--dataset", type=str, help="Name of dataset to use; available datasets: Aptos, DEEPDR, RLDR, IDRID or DDR")
 parser.add_argument("--cardinality", type=str, help="Cardinality of classes: classification_5_classes")
 parser.add_argument("--lamda", type=float)
+parser.add_argument("--lamda_2", type=float, default=0.0)
 args = parser.parse_args()
 num_classes = re.search(r"classification_(\d+)_classes", args.cardinality).group(1)
 current_dir = Path(__file__).parent
@@ -80,7 +81,10 @@ def objective(trial):
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     
-        ## exp_MSE
+    ## define lamda_2 if it is not optimized
+    lamda_2 = args.lamda_2
+    
+    ## exp_MSE
     lamda = trial.suggest_float("lamda", 1e-3, 1, log=True) 
     
     ## wu_wass
@@ -88,11 +92,15 @@ def objective(trial):
     
     ## Lp
     # lamda = trial.suggest_float("lamda", 1, 2)
+    
+    ## MVL
+    # lamda = trial.suggest_float("lamda", 0, 1)
+    # lamda_2 = trial.suggest_float("lamda_2", 0, 1)
 
     classification_csv = pd.read_csv(Path(path_to_splits) / f"{args.cardinality}.csv")
     for alpha, p in alpha_p_combinations:
         print(f"\nProcessing experiments for Alpha: {alpha}, P: {p}")
-        name_of_run = f"{args.dataset}_{alpha}_{p}_{criterion_name}_lamda_{lamda}"
+        name_of_run = f"{args.dataset}_{alpha}_{p}_{criterion_name}"
         
         val_wilson_idx_fold = []
         for fold in range(num_folds):
@@ -151,6 +159,7 @@ def objective(trial):
                 epochs=epochs,
                 lr=lr,
                 lamda=lamda,
+                lamda_2=lamda_2,
                 seed=seed,                   
                 optuna=True,
             )

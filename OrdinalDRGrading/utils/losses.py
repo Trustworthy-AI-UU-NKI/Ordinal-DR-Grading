@@ -74,7 +74,7 @@ class OrdinalEncodingLoss(nn.Module):
 
     
 """
-UnimodalNet and WU-Wass:
+UnimodalNet (UN) and Wasserstein-Unimodal-Wasserstein (WU-Wass):
 Code implementation from https://github.com/rpmcruz/unimodal-ordinal-regression/blob/main/losses.py
 Publication: J. S. Cardoso, R. P. M. Cruz and T. Albuquerque, "Unimodal Distributions for Ordinal Regression," in IEEE Transactions on Artificial Intelligence, doi: 10.1109/TAI.2025.3549740.
 
@@ -280,3 +280,34 @@ class ExponentialCrossEntropyLoss(UnimodalCrossEntropyLoss):
 
         self.cls_probs = torch.tensor(
             get_exponential_probabilities(num_classes, p=self.p)).float()
+ 
+ 
+"""
+Mean-Variance Loss (MVL):
+Publication: H. Pan, H. Han, S. Shan, and X. Chen. “Mean-variance loss for deep age estimation from a face”. In: Proceedings of the IEEE conference on computer vision and pattern recognition. 2018, pp. 5285–5294. doi: 10.1109/CVPR.2018.00554.
+Paper linked here: https://openaccess.thecvf.com/content_cvpr_2018/papers/Pan_Mean-Variance_Loss_for_CVPR_2018_paper.pdf
+"""       
+class MVL(nn.Module):
+    def __init__(self, num_classes: int, alpha_1: float, alpha_2: float):
+        super().__init__()
+        self.num_classes = num_classes
+        self.alpha_1 = alpha_1
+        self.alpha_2 = alpha_2
+    
+    def params(self, logits: torch.Tensor):
+        # Convert logits to valid probabilities
+        p = torch.softmax(logits, dim=1) 
+        indices = torch.arange(logits.shape[1], device=logits.device, dtype=logits.dtype)  # Index positions
+        mean = torch.sum(p * indices, dim=1)  # Compute mean per row
+        var = torch.sum(p * (indices - mean.unsqueeze(1)) ** 2, dim=1)  # Compute variance per row
+        return mean, var
+    
+    def forward(self, logits: torch.Tensor, target: torch.Tensor): # when using MSE 
+        """Compute loss by minimizing variance and mean difference"""
+        mu = target.float()  # Convert target class to float for computations
+        mean, var = self.params(logits)
+        mean_loss = 1/(2*logits.shape[0]) * torch.sum((mu - mean) ** 2)  
+        variance_loss = 1/logits.shape[0] * torch.sum(var)
+        ce_loss = F.cross_entropy(logits, target, reduction="mean") 
+        loss = ce_loss + self.alpha_1 * mean_loss + self.alpha_2 * variance_loss
+        return loss

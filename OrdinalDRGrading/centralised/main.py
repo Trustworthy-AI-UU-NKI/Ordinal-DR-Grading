@@ -20,6 +20,7 @@ if __name__ == "__main__":
     parser.add_argument("--dataset", type=str, help="Name of dataset to use; available datasets: Aptos, IDRiD, DeepDR, RLDR or DDR")
     parser.add_argument("--cardinality", type=str, help="Cardinality of classes: classification_5_classes")
     parser.add_argument("--lamda", type=float, default=0.0)
+    parser.add_argument("--lamda_2", type=float, default=0.0)
     args = parser.parse_args()
     num_classes = re.search(r"classification_(\d+)_classes", args.cardinality).group(1)
     current_dir = Path(__file__).parent
@@ -81,8 +82,10 @@ if __name__ == "__main__":
         print(f"\nProcessing experiments for Alpha: {alpha}, P: {p}")
         if args.lamda == 0.0:
             name_of_run = f"{args.dataset}_{alpha}_{p}_{criterion_name}"
-        elif args.lamda != 0.0:
+        elif args.lamda != 0.0 and args.lamda_2 == 0.0:
             name_of_run = f"{args.dataset}_{alpha}_{p}_{criterion_name}_lamda_{args.lamda}"
+        elif args.lamda != 0.0 and args.lamda_2 != 0.0:
+            name_of_run = f"{args.dataset}_{alpha}_{p}_{criterion_name}_lamda_{args.lamda}_lamda2_{args.lamda_2}"
         else:
             print("Something with lambda went wrong.")
 
@@ -141,6 +144,7 @@ if __name__ == "__main__":
                 epochs=epochs,
                 lr=lr, 
                 lamda=args.lamda,
+                lamda_2=args.lamda_2,
                 seed=seed,                      
             )
 
