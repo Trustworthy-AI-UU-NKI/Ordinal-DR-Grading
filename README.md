@@ -27,6 +27,10 @@ We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBe
   - Add `argparse`command `--dataset` ("Aptos", "IDRID", "DEEPDR", "RLDR" or "DDR").
   - Testing will include metrics, feature analysis, histograms and confusion matrices.
 
+**5. Obtaining averaged test results by using [`averaged-test-results.ipynb`](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/averaged-test-results.ipynb)**
+  - Insert path to your results
+  - The first cell will return the average over seeds 0-5, the second cell returns the overall average across all datasets.
+
 ## exp_MSE Loss
 The exp_MSE implementation is available in [utils/losses.py](https://github.com/lenastelter/Ordinal-DR-Grading/blob/main/OrdinalDRGrading/utils/losses.py). It can be used like any other loss function and requires specifying the number of classes and the hyperparameter
 
