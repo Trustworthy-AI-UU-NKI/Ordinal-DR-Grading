@@ -1,5 +1,5 @@
 # Ordinal Diabetic Retinopathy (DR) grading 
-GitHub repository for the Expectation Mean Squared Error (exp_MSE) loss for Diabetic Retinopathy (DR) grading in *Preserving Ordinality in Diabetic Retinopathy Grading through a Distribution-Based Loss Function*, submitted to NLDL (2025)
+GitHub repository for the Expectation Mean Squared Error (exp_MSE) loss for Diabetic Retinopathy (DR) grading in *Preserving Ordinality in Diabetic Retinopathy Grading through a Distribution-Based Loss Function*, submitted to NLDL (2026)
 
 ## Data
 We used the preprocessed datasets Aptos, IDRiD, DeepDR, RLDR and DDR from [GDRBench](https://github.com/chehx/DGDR/tree/main/GDRBench) by [Che et al.](https://arxiv.org/abs/2307.04378) in *Towards generalizable diabetic retinopathy grading in unseen domains*.
@@ -39,6 +39,7 @@ The exp_MSE implementation is available in [utils/losses.py](https://github.com/
 - Binomial Cross Entropy (BCE) from  [Liu et al.](https://www.sciencedirect.com/science/article/pii/S0925231220300618?casa_token=OPW8c93RP64AAAAA:-FrcuSKPxKTkFSBUJWFE_S896VXe04-xgC8SITIH2Qem2KNU5vnj03pffqoleQZhEL9d6VvxKg) in *Unimodal regularized neuron stick-breaking for ordinal classification*. We use the implementations from the [`dlordinal`](https://github.com/ayrna/dlordinal) library by [Bérchez-Moreno et al.](https://arxiv.org/abs/2407.17163) in *dlordinal: A Python package for deep ordinal classification*.
 - UnimodalNet (UN), Wasserstein-Unimodal-Wasserstein (WU-Wass) from [Cardoso et al.](https://arxiv.org/abs/2303.04547) in *Unimodal Distributions for Ordinal Regression*, the implementations are available [here](https://github.com/rpmcruz/unimodal-ordinal-regression/blob/main/losses.py).
 - $L_p$ label smoothing from [Vargas et al.](https://doi.org/10.1016/j.asoc.2023.110191) in *Exponential loss regularisation for encouraging ordinal constraint to shotgun stocks quality assessment*, the implementation is available [here](https://github.com/victormvy/ur-exponential-loss/tree/main).
+- Mean-Variance Loss (MVL) from [Pan et al.](https://openaccess.thecvf.com/content_cvpr_2018/papers/Pan_Mean-Variance_Loss_for_CVPR_2018_paper.pdf) in *Mean-Variance Loss for Deep Age Estimation from a Face*.
 
 ## Acknowledgements
 We thank [Federated_Ordinal_Learning](https://github.com/Trustworthy-AI-UU-NKI/Federated_Ordinal_Learning) for the code base of this project.
